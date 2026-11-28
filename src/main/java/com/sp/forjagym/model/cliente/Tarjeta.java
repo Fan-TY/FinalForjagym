@@ -33,6 +33,10 @@ public class Tarjeta {
         return clienteId;
     }
 
+    public String getNumeroEnmascarado() {
+        return numeroEnmascarado;
+    }
+
     public String getNumeroVisible() {
         return "**** " + numeroEnmascarado;
     }
@@ -58,7 +62,7 @@ public class Tarjeta {
     }
 
     public boolean estaDisponible() {
-        return estado == EstadoTarjeta.disponible;
+        return estado == EstadoTarjeta.activo;
     }
 
     public boolean estaVencida() {
@@ -70,10 +74,7 @@ public class Tarjeta {
     }
 
     public boolean puedeSerUsadaPor(Long idCliente) {
-        if (estado == EstadoTarjeta.descartada) {
-            return false;
-        }
-        if (estado == EstadoTarjeta.disponible) {
+        if (estado == EstadoTarjeta.activo) {
             return true;
         }
         return clienteId != null && clienteId.equals(idCliente);

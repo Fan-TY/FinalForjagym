@@ -1,7 +1,6 @@
 package com.sp.forjagym.mapper.planes;
 
 import com.sp.forjagym.entity.planes.CategoriaEntity;
-import com.sp.forjagym.entity.planes.PlanEntity;
 import com.sp.forjagym.model.planes.Categoria;
 import org.springframework.stereotype.Component;
 
@@ -15,7 +14,7 @@ public class CategoriaMapper {
         return new Categoria(entity.getId(), entity.getNombre(), entity.getDescripcion());
     }
 
-    public CategoriaEntity toEntity(Categoria model, PlanEntity planEntity) {
+    public CategoriaEntity toEntity(Categoria model) {
         if (model == null) {
             return null;
         }
@@ -23,7 +22,6 @@ public class CategoriaMapper {
         entity.setId(model.getId());
         entity.setNombre(model.getNombre());
         entity.setDescripcion(model.getDescripcion());
-        entity.setPlanEntity(planEntity);
         return entity;
     }
 }

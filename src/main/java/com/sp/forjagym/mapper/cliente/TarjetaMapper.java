@@ -37,11 +37,21 @@ public class TarjetaMapper {
     }
 
     public void vincular(TarjetaEntity entity, ClienteEntity cliente) {
-        if (entity.getEstado() != EstadoTarjeta.disponible) {
+        if (entity.getEstado() != EstadoTarjeta.activo || cliente.getTarjeta() != null) {
             return;
         }
         entity.setClienteEntity(cliente);
+        cliente.setTarjeta(entity);
         entity.setTitular(cliente.getNombre() + " " + cliente.getApellido());
+        entity.setEstado(EstadoTarjeta.activo);
+    }
+
+    public void liberar(TarjetaEntity entity) {
+        if (entity.getClienteEntity() != null) {
+            entity.getClienteEntity().setTarjeta(null);
+        }
+        entity.setClienteEntity(null);
+        entity.setTitular(null);
         entity.setEstado(EstadoTarjeta.activo);
     }
 

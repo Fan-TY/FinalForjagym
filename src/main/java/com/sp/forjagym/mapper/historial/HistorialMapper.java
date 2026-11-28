@@ -61,7 +61,7 @@ public class HistorialMapper {
                 subtotal,
                 total.subtract(subtotal),
                 total,
-                enmascarar(compra.getTarjetaEntity())
+                enmascarar(compra.getTarjetaEnmascarada())
         );
     }
 
@@ -76,17 +76,19 @@ public class HistorialMapper {
     }
 
     private TarjetaEntity tarjetaVigente(ClienteEntity c) {
-        return c.getTarjetas().stream()
-                .filter(t -> t.getEstado() == EstadoTarjeta.activo)
-                .reduce((a, b) -> a.getId() > b.getId() ? a : b)
-                .orElse(null);
+        TarjetaEntity t = c.getTarjeta();
+        return t != null && t.getEstado() == EstadoTarjeta.activo ? t : null;
     }
 
     private String enmascarar(TarjetaEntity t) {
-        if (t == null || t.getNumeroEnmascarado() == null || t.getNumeroEnmascarado().isBlank()) {
+        return t == null ? "—" : enmascarar(t.getNumeroEnmascarado());
+    }
+
+    private String enmascarar(String digitos) {
+        if (digitos == null || digitos.isBlank()) {
             return "—";
         }
-        return "****" + t.getNumeroEnmascarado();
+        return "****" + digitos;
     }
 
     private String numComprobante(Long idCompra) {

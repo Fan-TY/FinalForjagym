@@ -37,9 +37,9 @@ public class ClienteMapper {
         if (entity == null) {
             return null;
         }
-        List<Tarjeta> tarjetas = entity.getTarjetas().stream()
-                .map(tarjetaMapper::toModel)
-                .toList();
+        List<Tarjeta> tarjetas = entity.getTarjeta() == null
+                ? List.of()
+                : List.of(tarjetaMapper.toModel(entity.getTarjeta()));
         return new Cliente(
                 entity.getId(),
                 entity.getCorreo(),
