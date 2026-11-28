@@ -49,10 +49,10 @@ public class BoletaServiceImpl implements BoletaService {
     public DetalleCompra buscarPorId(Long idBoleta) {
         return detalleCompraMapper.toModel(buscarEntidad(idBoleta));
     }
-
     @Override
     public DetalleCompra buscarPorCompra(Long idCompra) {
-        DetalleCompraEntity entity = detalleCompraRepository.findByCompra_ClienteEntity_Id(idCompra)
+        DetalleCompraEntity entity = detalleCompraRepository.findByCompra_Id(idCompra).stream()
+                .findFirst()
                 .orElseThrow(() -> new RuntimeException("Esa compra no tiene boleta"));
         return detalleCompraMapper.toModel(entity);
     }
@@ -88,11 +88,10 @@ public class BoletaServiceImpl implements BoletaService {
     }
 
     private void validarSinBoleta(Long idCompra) {
-        if (detalleCompraRepository.findByCompra_ClienteEntity_Id(idCompra).isPresent()) {
+        if (!detalleCompraRepository.findByCompra_Id(idCompra).isEmpty()) {
             throw new IllegalStateException("Esta compra ya tiene una boleta");
         }
     }
-
     private void validarPertenencia(DetalleCompraEntity boleta, Long idCliente) {
         if (!boleta.getCompra().getId().equals(idCliente)) {
             throw new IllegalArgumentException("La boleta no pertenece a este cliente");

@@ -10,6 +10,6 @@ import java.util.Optional;
 public interface TarjetaRepository extends JpaRepository<TarjetaEntity, Long> {
     List<TarjetaEntity> findByClienteEntity_IdAndEstado(Long idCliente, EstadoTarjeta estado);
     Optional<TarjetaEntity> findByNumero(String numero);
-    Optional<TarjetaEntity> findByIdAndClienteEntity_Id(Long id);
+    Optional<TarjetaEntity> findByIdAndClienteEntity_Id(Long id, Long idCliente);
     List<TarjetaEntity> findByClienteEntityIdAndNumeroEnmascarado(Long idCliente, String numeroEnmascarado);
 }

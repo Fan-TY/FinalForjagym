@@ -90,7 +90,7 @@ public class CompraServiceImpl implements CompraService {
 
         ClienteEntity cliente = clienteRepository.findById(idCliente)
                 .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
-        TarjetaEntity tarjeta = tarjetaRepository.findByIdAndClienteEntity_Id(idTarjeta).orElseThrow(() -> new RuntimeException("Tarjeta no encontrada"));
+        TarjetaEntity tarjeta = tarjetaRepository.findByIdAndClienteEntity_Id(idTarjeta , idCliente).orElseThrow(() -> new RuntimeException("Tarjeta no encontrada"));
 
         descontarSaldo(tarjeta, total);
 

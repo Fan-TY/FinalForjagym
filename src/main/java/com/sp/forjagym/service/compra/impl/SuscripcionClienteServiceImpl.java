@@ -1,16 +1,14 @@
-/*package com.sp.forjagym.service.compra.impl;
+package com.sp.forjagym.service.compra.impl;
 
-import com.sp.forjagym.entity.compra.CompraEntity;
-import com.sp.forjagym.entity.compra.SuscripcionClienteEntity;
-import com.sp.forjagym.entity.planes.PlanEntity;
-import com.sp.forjagym.entity.cliente.ClienteEntity;
-import com.sp.forjagym.mapper.SuscripcionClienteMapper;
-import com.sp.forjagym.model.compra.EstadoSusCliente;
-import com.sp.forjagym.model.compra.SuscripcionCliente;
-import com.sp.forjagym.Repository.cliente.ClienteRepository;
 import com.sp.forjagym.Repository.compra.CompraRepository;
-import com.sp.forjagym.Repository.SuscripcionClienteRepository;
+import com.sp.forjagym.Repository.compra.DetalleCompraRepository;
 import com.sp.forjagym.Repository.planes.PlanRepository;
+import com.sp.forjagym.entity.compra.CompraEntity;
+import com.sp.forjagym.entity.compra.DetalleCompraEntity;
+import com.sp.forjagym.entity.planes.PlanEntity;
+import com.sp.forjagym.mapper.compra.DetalleCompraMapper;
+import com.sp.forjagym.model.compra.DetalleCompra;
+import com.sp.forjagym.model.compra.EstadoSuscripcion;
 import com.sp.forjagym.service.compra.SuscripcionClienteService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,117 +16,106 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 
+// Cada DETALLE_COMPRA es una suscripción del cliente
 @Service
+@Transactional
 public class SuscripcionClienteServiceImpl implements SuscripcionClienteService {
 
-    static final String MSG_YA_TIENE_ACTIVA =
-            "El cliente ya tiene una suscripción activa. Debe cancelarla antes de contratar otra";
-
-    private final SuscripcionClienteRepository suscripcionClienteRepository;
-    private final ClienteRepository clienteRepository;
-    private final SuscripcionRepository suscripcionRepository;
+    private final DetalleCompraRepository detalleCompraRepository;
     private final CompraRepository compraRepository;
-    private final SuscripcionClienteMapper suscripcionClienteMapper;
+    private final PlanRepository planRepository;
+    private final DetalleCompraMapper detalleCompraMapper;
 
-    public SuscripcionClienteServiceImpl(SuscripcionClienteRepository suscripcionClienteRepository, ClienteRepository clienteRepository, SuscripcionRepository suscripcionRepository, CompraRepository compraRepository, SuscripcionClienteMapper suscripcionClienteMapper) {
-        this.suscripcionClienteRepository = suscripcionClienteRepository;
-        this.clienteRepository = clienteRepository;
-        this.suscripcionRepository = suscripcionRepository;
+    public SuscripcionClienteServiceImpl(DetalleCompraRepository detalleCompraRepository,
+                                         CompraRepository compraRepository,
+                                         PlanRepository planRepository,
+                                         DetalleCompraMapper detalleCompraMapper) {
+        this.detalleCompraRepository = detalleCompraRepository;
         this.compraRepository = compraRepository;
-        this.suscripcionClienteMapper = suscripcionClienteMapper;
+        this.planRepository = planRepository;
+        this.detalleCompraMapper = detalleCompraMapper;
     }
 
+    // La regla "una sola suscripción activa" ya se valida en CompraService.comprarSuscripcion.
+    // Si BoletaService ya creó el detalle de esta compra, solo se deja ACTIVA; si no existe, se crea.
     @Override
-    @Transactional
-    public SuscripcionCliente activarDesdeCompra(Long idCliente, Long idSuscripcion, Long idCompra) {
-        // REGLA DE NEGOCIO: solo una suscripción activa a la vez
-        if (tieneActiva(idCliente)) {
-            throw new IllegalStateException(MSG_YA_TIENE_ACTIVA);
+    public DetalleCompra activarDesdeCompra(Long idCliente, Long idSuscripcion, Long idCompra) {
+        CompraEntity compra = compraRepository.findById(idCompra)
+                .orElseThrow(() -> new IllegalArgumentException("La compra no existe"));
+        if (!compra.getClienteEntity().getId().equals(idCliente)) {
+            throw new IllegalArgumentException("La compra no pertenece al cliente");
         }
 
-        ClienteEntity cliente = buscarCliente(idCliente);
-        SuscripcionEntity plan = buscarPlan(idSuscripcion);
-        CompraEntity compra = buscarCompra(idCompra);
-
-        SuscripcionClienteEntity sc = construirSuscripcion(cliente, plan, compra);
-        return suscripcionClienteMapper.toModel(suscripcionClienteRepository.save(sc));
+        List<DetalleCompraEntity> existentes = detalleCompraRepository.findByCompra_Id(idCompra);
+        DetalleCompraEntity detalle;
+        if (existentes.isEmpty()) {
+            PlanEntity plan = planRepository.findById(idSuscripcion)
+                    .orElseThrow(() -> new IllegalArgumentException("El plan no existe"));
+            detalle = new DetalleCompraEntity();
+            detalle.setCompra(compra);
+            detalle.setPlanEntity(plan);
+            detalle.setPrecioUnitario(plan.getPrecio());
+            detalle.setFechaInicio(LocalDate.now());
+            detalle.setFechaFin(LocalDate.now().plusDays(plan.getDuracionDias()));
+        } else {
+            detalle = existentes.get(0);
+        }
+        detalle.setEstado(EstadoSuscripcion.ACTIVA);
+        return detalleCompraMapper.toModel(detalleCompraRepository.save(detalle));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public SuscripcionCliente buscarPorId(Long id) {
-        return suscripcionClienteMapper.toModel(buscarEntidad(id));
+    public DetalleCompra buscarPorId(Long id) {
+        return detalleCompraMapper.toModel(buscarEntidad(id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<SuscripcionCliente> listarPorCliente(Long idCliente) {
-        return suscripcionClienteMapper.toModelList(
-                suscripcionClienteRepository.findByClienteId(idCliente));
+    public List<DetalleCompra> listarPorCliente(Long idCliente) {
+        return detalleCompraMapper.toModelList(detalleCompraRepository.findByCompra_ClienteEntity_Id(idCliente));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<SuscripcionCliente> listarActivasPorCliente(Long idCliente) {
-        return suscripcionClienteMapper.toModelList(
-                suscripcionClienteRepository.findByClienteIdAndEstado(idCliente, EstadoSusCliente.ACTIVO));
+    public List<DetalleCompra> listarActivasPorCliente(Long idCliente) {
+        return detalleCompraMapper.toModelList(activasVigentes(idCliente));
     }
-
 
     @Override
     @Transactional(readOnly = true)
     public boolean tieneActiva(Long idCliente) {
-        LocalDate hoy = LocalDate.now();
-        return suscripcionClienteRepository
-                .findByClienteIdAndEstado(idCliente, EstadoSusCliente.ACTIVO).stream()
-                .anyMatch(sc -> sc.getFechaFin() == null || !sc.getFechaFin().isBefore(hoy));
+        return !activasVigentes(idCliente).isEmpty();
     }
 
+    // No se borra: solo pasa a CANCELADA
     @Override
-    @Transactional
-    public SuscripcionCliente cancelar(Long id) {
-        SuscripcionClienteEntity sc = buscarEntidad(id);
-        sc.cancelar();
-        return suscripcionClienteMapper.toModel(sc);
+    public DetalleCompra cancelar(Long id) {
+        DetalleCompraEntity detalle = buscarEntidad(id);
+        detalle.setEstado(EstadoSuscripcion.CANCELADA);
+        return detalleCompraMapper.toModel(detalleCompraRepository.save(detalle));
     }
 
-
-    //METODOS DE LA PROPIA IMPL
-
-    private SuscripcionClienteEntity buscarEntidad(Long id) {
-        return suscripcionClienteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("No existe la suscripción " + id));
-    }
-
-    private ClienteEntity buscarCliente(Long idCliente) {
-        return clienteRepository.findById(idCliente)
-                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
-    }
-
-    private SuscripcionEntity buscarPlan(Long idSuscripcion) {
-        return suscripcionRepository.findById(idSuscripcion)
-                .orElseThrow(() -> new RuntimeException("Debe indicar el plan a contratar"));
-    }
-
-    private CompraEntity buscarCompra(Long idCompra) {
-        return compraRepository.findById(idCompra)
-                .orElseThrow(() -> new RuntimeException("Compra no encontrada"));
-    }
     @Override
     @Transactional(readOnly = true)
-    public SuscripcionCliente buscarPorCompra(Long idCompra) {
-        List<SuscripcionClienteEntity> lista = suscripcionClienteRepository.findByCompraId(idCompra);
-        return lista.isEmpty() ? null : suscripcionClienteMapper.toModel(lista.get(0));
+    public DetalleCompra buscarPorCompra(Long idCompra) {
+        return detalleCompraRepository.findByCompra_Id(idCompra).stream()
+                .findFirst()
+                .map(detalleCompraMapper::toModel)
+                .orElse(null);
     }
 
-    private SuscripcionClienteEntity construirSuscripcion(ClienteEntity cliente, SuscripcionEntity plan, CompraEntity compra) {
-        SuscripcionClienteEntity sc = new SuscripcionClienteEntity();
-        sc.setCliente(cliente);
-        sc.setSuscripcion(plan);
-        sc.setCompra(compra);
-        sc.setFechaInicio(LocalDate.now());
-        sc.setFechaFin(LocalDate.now().plusMonths(plan.getDuracion()));
-        sc.activar();
-        return sc;
+    // ACTIVA y que todavía no pasó su fecha de fin
+    private List<DetalleCompraEntity> activasVigentes(Long idCliente) {
+        LocalDate hoy = LocalDate.now();
+        return detalleCompraRepository
+                .findByCompra_ClienteEntity_IdAndEstado(idCliente, EstadoSuscripcion.ACTIVA).stream()
+                .filter(d -> d.getFechaFin() == null || !d.getFechaFin().isBefore(hoy))
+                .toList();
     }
-}*/
+
+    private DetalleCompraEntity buscarEntidad(Long id) {
+        return detalleCompraRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("La suscripción no existe"));
+    }
+}
