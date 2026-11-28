@@ -44,6 +44,9 @@ public class Tarjeta {
     public BigDecimal getSaldo() {
         return saldo;
     }
+    public void setNumeroEnmascarado(String numeroEnmascarado) {
+        this.numeroEnmascarado = numeroEnmascarado;
+    }
 
     public EstadoTarjeta getEstado() {
         return estado;

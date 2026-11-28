@@ -1,6 +1,5 @@
 package com.sp.forjagym.model.compra;
 
-
 import com.sp.forjagym.model.cliente.Cliente;
 import com.sp.forjagym.model.cliente.Tarjeta;
 

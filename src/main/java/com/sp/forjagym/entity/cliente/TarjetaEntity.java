@@ -95,14 +95,6 @@ public class TarjetaEntity {
         this.titular = titular;
     }
 
-    public BigDecimal getSaldo() {
-        return saldo;
-    }
-
-    public void setSaldo(BigDecimal saldo) {
-        this.saldo = saldo;
-    }
-
     public EstadoTarjeta getEstado() {
         return estado;
     }
@@ -126,4 +118,8 @@ public class TarjetaEntity {
     public void setFechaExpiracion(LocalDate fechaExpiracion) {
         this.fechaExpiracion = fechaExpiracion;
     }
+
+    public BigDecimal getSaldo() { return saldo; }
+
+    public void setSaldo(BigDecimal saldo) { this.saldo = saldo; }
 }
