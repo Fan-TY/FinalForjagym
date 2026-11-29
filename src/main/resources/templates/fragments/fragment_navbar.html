@@ -1,19 +1,18 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <body>
-
 <nav th:fragment="navbar" class="navbar navbar-expand-lg container">
-
-    <i class="bi bi-fire fs-3 me-2 text-danger"></i>
-    <p class="mb-0 fw-bold fs-5">FORJAGYM</p>
-
+    <a th:href="@{/admin/dashboard}" class="d-flex align-items-center text-decoration-none text-body">
+        <i class="bi bi-fire fs-3 me-2 text-danger"></i>
+        <span class="fw-bold fs-5">FORJAGYM</span>
+    </a>
     <div class="collapse navbar-collapse ms-2 py-1">
         <ul class="navbar-nav gap-5 fw-bold ms-auto">
             <li class="nav-item">
-                <a th:href="@{/admin/planes}" class="nav-link">Planes</a>
+                <a th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
             </li>
             <li class="nav-item">
-                <a th:href="@{/admin/clientes/registrar}" class="nav-link">Registrar cliente</a>
+                <a th:href="@{/admin/planes}" class="nav-link">Planes</a>
             </li>
             <li class="nav-item">
                 <a th:href="@{/admin/historial}" class="nav-link">Historial</a>

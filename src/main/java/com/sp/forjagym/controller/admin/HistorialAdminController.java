@@ -5,6 +5,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -13,8 +14,10 @@ import java.util.List;
 public class HistorialAdminController {
 
     @GetMapping
-    public String historial(Model model) {
+    public String historial(@RequestParam(defaultValue = "compras") String vista, Model model) {
+        model.addAttribute("vista", vista);
         model.addAttribute("compras", List.of(DatosDePrueba.compra()));
+        model.addAttribute("clientes", List.of(DatosDePrueba.cliente()));
         return "admin/historial";
     }
 }
