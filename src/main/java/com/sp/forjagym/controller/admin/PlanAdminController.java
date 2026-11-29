@@ -1,5 +1,6 @@
 package com.sp.forjagym.controller.admin;
 
+import com.sp.forjagym.controller.DatosDePrueba;
 import com.sp.forjagym.dto.planes.PlanDto;
 import com.sp.forjagym.model.planes.EstadoPlan;
 import org.springframework.stereotype.Controller;
@@ -16,6 +17,7 @@ public class PlanAdminController {
     @GetMapping
     public String planes(@RequestParam(defaultValue = "planes") String vista, Model model) {
         model.addAttribute("vista", vista);
+        model.addAttribute("planes", DatosDePrueba.planes());
         return "admin/planes";
     }
 

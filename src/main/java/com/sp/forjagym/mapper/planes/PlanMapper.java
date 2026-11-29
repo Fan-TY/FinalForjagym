@@ -31,9 +31,9 @@ public class PlanMapper {
         if (entity == null) {
             return null;
         }
-        List<Categoria> categorias = entity.getCategorias().stream()
-                .map(categoriaMapper::toModel)
-                .toList();
+        List<Categoria> categorias = entity.getCategoriaEntity() == null
+                ? List.of()
+                : List.of(categoriaMapper.toModel(entity.getCategoriaEntity()));
         List<Beneficio> beneficios = entity.getBeneficios().stream()
                 .map(beneficioMapper::toModel)
                 .toList();
@@ -60,8 +60,8 @@ public class PlanMapper {
         entity.setPrecio(model.getPrecio());
         entity.setDuracionDias(model.getDuracionDias());
         entity.setEstadoPlan(model.getEstadoPlan());
-        if (model.getCategorias() != null) {
-            model.getCategorias().forEach(c -> entity.getCategorias().add(categoriaMapper.toEntity(c, entity)));
+        if (model.getCategorias() != null && !model.getCategorias().isEmpty()) {
+            entity.setCategoriaEntity(categoriaMapper.toEntity(model.getCategorias().get(0)));
         }
         if (model.getBeneficios() != null) {
             model.getBeneficios().forEach(b -> entity.getBeneficios().add(beneficioMapper.toEntity(b, entity)));

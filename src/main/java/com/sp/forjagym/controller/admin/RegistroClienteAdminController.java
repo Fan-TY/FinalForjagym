@@ -1,5 +1,6 @@
 package com.sp.forjagym.controller.admin;
 
+import com.sp.forjagym.controller.DatosDePrueba;
 import com.sp.forjagym.dto.cliente.RegistroClienteDto;
 import com.sp.forjagym.dto.compra.PagoDto;
 import org.springframework.stereotype.Controller;
@@ -18,18 +19,23 @@ public class RegistroClienteAdminController {
     }
 
     @GetMapping("/plan")
-    public String plan() {
+    public String plan(Model model) {
+        model.addAttribute("planes", DatosDePrueba.planes());
+        model.addAttribute("seleccionado", 1L);
         return "admin/registro_plan";
     }
 
     @GetMapping("/pago")
     public String pago(Model model) {
         model.addAttribute("pago", new PagoDto());
+        model.addAttribute("plan", DatosDePrueba.plan());
         return "admin/registro_pago";
     }
 
     @GetMapping("/exito")
-    public String exito() {
+    public String exito(Model model) {
+        model.addAttribute("cliente", DatosDePrueba.cliente());
+        model.addAttribute("compra", DatosDePrueba.compra());
         return "admin/registro_exito";
     }
 
