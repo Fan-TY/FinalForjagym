@@ -37,6 +37,10 @@ public class CompraEntity {
     @Column(nullable = false, length = 20)
     private EstadoCompra estado;
 
+    @Column(nullable = false)
+    private boolean oculta = false;
+
+
     public CompraEntity() {
     }
 
@@ -95,4 +99,9 @@ public class CompraEntity {
     public void setEstado(EstadoCompra estado) {
         this.estado = estado;
     }
+
+    public boolean isOculta() {return oculta; }
+
+    public void setOculta(boolean oculta) {this.oculta = oculta; }
+
 }

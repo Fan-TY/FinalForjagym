@@ -45,6 +45,11 @@
            th:classappend="${vista == 'categorias'} ? 'active text-danger' : 'text-secondary'"
            th:href="@{/admin/planes(vista='categorias')}">Categorías</a>
       </li>
+      <li class="nav-item">
+        <a class="nav-link fw-bold"
+           th:classappend="${vista == 'beneficios'} ? 'active text-danger' : 'text-secondary'"
+           th:href="@{/admin/planes(vista='beneficios')}">Beneficios</a>
+      </li>
     </ul>
 
     <div class="card border-0 shadow-sm mt-3" th:if="${vista == 'planes'}">
@@ -69,7 +74,10 @@
             <td class="fw-bold text-secondary" th:text="${p.nombre}">Fuerza Total</td>
             <td th:text="${p.duracionDias} + ' días'">30 días</td>
             <td th:text="|S/ ${#numbers.formatDecimal(p.precio, 1, 'COMMA', 2, 'POINT')}|">S/ 120.00</td>
-            <td th:text="${#lists.size(p.beneficios)}">3</td>
+            <td>
+              <a th:href="@{/admin/planes(vista='beneficios')}" class="text-decoration-none text-danger fw-bold"
+                 th:text="${#lists.size(p.beneficios)}">3</a>
+            </td>
             <td>
               <span class="badge bg-danger-subtle text-danger me-1" th:each="c : ${p.categorias}" th:text="${c.nombre}">Fuerza</span>
               <span class="text-secondary small" th:if="${#lists.isEmpty(p.categorias)}">Sin categoría</span>
@@ -127,6 +135,43 @@
                 <td th:text="${c.id}">1</td>
                 <td class="fw-bold" th:text="${c.nombre}">Fuerza</td>
                 <td th:text="${c.descripcion}">Entrenamiento con pesas</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mt-1" th:if="${vista == 'beneficios'}">
+      <div class="col-12" th:if="${#lists.isEmpty(planes)}">
+        <p class="text-secondary mb-0">Aún no hay planes registrados.</p>
+      </div>
+      <div class="col-lg-6" th:each="p : ${planes}">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h5 class="text-danger fw-bold mb-0" th:text="${p.nombre}">Fuerza Total</h5>
+                <span class="text-secondary small"
+                      th:text="${#lists.size(p.beneficios)} + (${#lists.size(p.beneficios)} == 1 ? ' beneficio' : ' beneficios')">2 beneficios</span>
+              </div>
+              <span class="badge"
+                    th:classappend="${p.estadoPlan.name() == 'activo'} ? 'bg-success' : 'bg-secondary'"
+                    th:text="${p.estadoPlan.name() == 'activo'} ? 'Activo' : 'Inactivo'">Activo</span>
+            </div>
+            <p class="text-secondary mb-0" th:if="${#lists.isEmpty(p.beneficios)}">Este plan no tiene beneficios registrados.</p>
+            <table class="table table-sm align-middle mb-0" th:unless="${#lists.isEmpty(p.beneficios)}">
+              <thead>
+              <tr>
+                <th scope="col" class="w-25">ID</th>
+                <th scope="col">Descripción</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:each="b : ${p.beneficios}">
+                <td th:text="${b.id}">1</td>
+                <td th:text="${b.descripcion}">Acceso a la sala de pesas</td>
               </tr>
               </tbody>
             </table>

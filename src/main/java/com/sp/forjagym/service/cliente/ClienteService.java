@@ -10,8 +10,6 @@ public interface ClienteService {
     Cliente buscarPorId(Long idCliente);
     boolean existeEmail(String email);
     Cliente buscarPorEmail(String email);
-    Cliente actualizarPerfil(Long idCliente, String nombre, String apellidos, String telefono, String contactoEmergencia, String email);
+    Cliente actualizarContacto(Long idCliente, String telefono, String contactoEmergencia, String passwordNueva);
     boolean existeNumDocumento(String numDocumento);
 }
-
-

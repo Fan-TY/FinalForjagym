@@ -29,7 +29,9 @@ public class DatosDePrueba {
     public static Plan plan() {
         List<Beneficio> beneficios = List.of(
                 new Beneficio(1L, "Acceso a la sala de pesas"),
-                new Beneficio(2L, "Acceso a la zona de cardio"));
+                new Beneficio(2L, "Acceso a la zona de cardio"),
+                new Beneficio(3L, "Casillero personal"),
+                new Beneficio(4L, "Evaluación física inicial"));
         return new Plan(1L, null,
                 new ArrayList<>(List.of(new Categoria(1L, "Fuerza", "Entrenamiento con pesas"))),
                 beneficios, "Plan de prueba", new BigDecimal("80.00"), 30, EstadoPlan.activo);
@@ -38,12 +40,27 @@ public class DatosDePrueba {
     public static Plan plan2() {
         return new Plan(2L, null,
                 new ArrayList<>(List.of(new Categoria(2L, "Grupal", "Clases dirigidas"))),
-                List.of(new Beneficio(3L, "Clases grupales")),
+                List.of(
+                        new Beneficio(5L, "Clases grupales"),
+                        new Beneficio(6L, "Acceso a la sala de pesas"),
+                        new Beneficio(7L, "Seguimiento mensual con entrenador")),
                 "Plan trimestral", new BigDecimal("200.00"), 90, EstadoPlan.inactivo);
     }
 
+    public static Plan plan3() {
+        return new Plan(3L, null,
+                new ArrayList<>(List.of(new Categoria(3L, "Premium", "Acceso total"))),
+                List.of(
+                        new Beneficio(8L, "Acceso ilimitado a todas las zonas"),
+                        new Beneficio(9L, "Entrenador personal 2 veces por semana"),
+                        new Beneficio(10L, "Plan nutricional personalizado"),
+                        new Beneficio(11L, "Invitado gratis una vez al mes"),
+                        new Beneficio(12L, "Toalla y casillero incluidos")),
+                "Plan anual", new BigDecimal("720.00"), 365, EstadoPlan.activo);
+    }
+
     public static List<Plan> planes() {
-        return List.of(plan(), plan2());
+        return List.of(plan(), plan2(), plan3());
     }
 
     public static Tarjeta tarjeta() {

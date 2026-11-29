@@ -10,4 +10,5 @@ public interface CompraRepository extends JpaRepository<CompraEntity, Long> {
     List<CompraEntity> findAllByOrderByFechaDesc();
     List<CompraEntity> findByClienteEntity_IdOrderByFechaDesc(Long idCliente);
     List<CompraEntity> findByEstadoAndFechaBetween(EstadoCompra estado, LocalDateTime desde, LocalDateTime hasta);
+    List<CompraEntity> findByClienteEntity_IdAndOcultaFalseOrderByFechaDesc(Long idCliente);
 }
