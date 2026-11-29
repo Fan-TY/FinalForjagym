@@ -35,7 +35,7 @@ public class DetalleCompra {
                 plan,
                 plan.getPrecio(),
                 fechaInicio,
-                fechaInicio.plusMonths(plan.getDuracionDias()),
+                fechaInicio.plusDays(plan.getDuracionDias()),
                 EstadoSuscripcion.ACTIVA
         );
     }

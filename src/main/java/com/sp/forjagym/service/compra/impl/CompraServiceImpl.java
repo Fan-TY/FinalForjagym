@@ -1,15 +1,16 @@
 package com.sp.forjagym.service.compra.impl;
 
-import com.sp.forjagym.entity.compra.CompraEntity;
-import com.sp.forjagym.entity.cliente.TarjetaEntity;
-import com.sp.forjagym.entity.planes.PlanEntity;
-import com.sp.forjagym.entity.cliente.ClienteEntity;
-import com.sp.forjagym.mapper.compra.CompraMapper;
-import com.sp.forjagym.model.compra.Compra;
 import com.sp.forjagym.Repository.cliente.ClienteRepository;
+import com.sp.forjagym.Repository.cliente.TarjetaRepository;
 import com.sp.forjagym.Repository.compra.CompraRepository;
 import com.sp.forjagym.Repository.planes.PlanRepository;
-import com.sp.forjagym.Repository.cliente.TarjetaRepository;
+import com.sp.forjagym.entity.cliente.ClienteEntity;
+import com.sp.forjagym.entity.cliente.TarjetaEntity;
+import com.sp.forjagym.entity.compra.CompraEntity;
+import com.sp.forjagym.entity.planes.PlanEntity;
+import com.sp.forjagym.mapper.compra.CompraMapper;
+import com.sp.forjagym.model.compra.Compra;
+import com.sp.forjagym.model.compra.EstadoCompra;
 import com.sp.forjagym.service.compra.CompraService;
 import com.sp.forjagym.service.compra.SuscripcionClienteService;
 import org.springframework.stereotype.Service;
@@ -29,8 +30,9 @@ public class CompraServiceImpl implements CompraService {
     private final CompraMapper compraMapper;
     private final SuscripcionClienteService suscripcionClienteService;
 
-    public CompraServiceImpl(CompraRepository compraRepository, ClienteRepository clienteRepository, TarjetaRepository tarjetaRepository,
-                             PlanRepository planRepository, CompraMapper compraMapper, SuscripcionClienteService suscripcionClienteService) {
+    public CompraServiceImpl(CompraRepository compraRepository, ClienteRepository clienteRepository,
+                             TarjetaRepository tarjetaRepository, PlanRepository planRepository,
+                             CompraMapper compraMapper, SuscripcionClienteService suscripcionClienteService) {
         this.compraRepository = compraRepository;
         this.clienteRepository = clienteRepository;
         this.tarjetaRepository = tarjetaRepository;
@@ -52,15 +54,16 @@ public class CompraServiceImpl implements CompraService {
     @Override
     @Transactional
     public Compra comprarSuscripcion(Long idCliente, Long idTarjeta, Long idSuscripcion) {
+        // REGLA DE NEGOCIO: solo una suscripción activa a la vez
         if (suscripcionClienteService.tieneActiva(idCliente)) {
             throw new IllegalStateException(
                     "El cliente ya tiene una suscripción activa. Debe cancelarla antes de contratar otra");
         }
 
-        PlanEntity suscripcion = planRepository.findById(idSuscripcion)
-                .orElseThrow(() -> new RuntimeException("Suscripción no encontrada"));
+        PlanEntity plan = planRepository.findById(idSuscripcion)
+                .orElseThrow(() -> new IllegalArgumentException("El plan no existe"));
 
-        return registrarCompra(idCliente, idTarjeta, suscripcion.getPrecio());
+        return registrarCompra(idCliente, idTarjeta, plan.getPrecio());
     }
 
     @Override
@@ -68,7 +71,7 @@ public class CompraServiceImpl implements CompraService {
     public Compra buscarPorId(Long id) {
         return compraRepository.findById(id)
                 .map(compraMapper::toModel)
-                .orElseThrow(() -> new RuntimeException("Compra no encontrada: " + id));
+                .orElseThrow(() -> new IllegalArgumentException("La compra no existe"));
     }
 
     @Override
@@ -89,28 +92,21 @@ public class CompraServiceImpl implements CompraService {
         }
 
         ClienteEntity cliente = clienteRepository.findById(idCliente)
-                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
-        TarjetaEntity tarjeta = tarjetaRepository.findByIdAndClienteEntity_Id(idTarjeta , idCliente).orElseThrow(() -> new RuntimeException("Tarjeta no encontrada"));
+                .orElseThrow(() -> new IllegalArgumentException("El cliente no existe"));
+        TarjetaEntity tarjeta = tarjetaRepository.findByIdAndClienteEntity_Id(idTarjeta, idCliente)
+                .orElseThrow(() -> new IllegalArgumentException("La tarjeta no pertenece al cliente"));
 
         descontarSaldo(tarjeta, total);
 
         CompraEntity entity = new CompraEntity();
         entity.setClienteEntity(cliente);
+        entity.setTarjetaEntity(tarjeta);
         entity.setTotal(total);
         entity.setFecha(LocalDateTime.now());
+        entity.setEstado(EstadoCompra.PAGADA);
 
         return compraMapper.toModel(compraRepository.save(entity));
     }
-
-    /*private void validarVinculoActivo(Long idCliente, Long idTarjeta) {
-        ClienteTarjetaEntity vinculo = clienteTarjetaRepository
-                .findByClienteIdAndTarjetaId(idCliente, idTarjeta)
-                .orElseThrow(() -> new RuntimeException("La tarjeta no pertenece al cliente"));
-
-        if (vinculo.getEstado() != EstadoTarjeta.ACTIVA) {
-            throw new IllegalStateException("La tarjeta fue descartada");
-        }
-    }*/
 
     private void descontarSaldo(TarjetaEntity tarjeta, BigDecimal total) {
         BigDecimal saldo = tarjeta.getSaldo() == null ? BigDecimal.ZERO : tarjeta.getSaldo();

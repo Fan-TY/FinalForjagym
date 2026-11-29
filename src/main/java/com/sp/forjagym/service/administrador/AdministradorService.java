@@ -8,7 +8,7 @@ import java.util.List;
 public interface AdministradorService {
     List<Admin> listarTodos();
     Admin buscarPorId(Long id);
-    Admin buscarPorCodigo(String codigo);
+    Admin buscarPorCorreo(String correo);
     boolean estaEnHorario(Long idAdmin, LocalDateTime momento);
     LocalDateTime finDeTurno(Long idAdmin, LocalDateTime momento);
 }
