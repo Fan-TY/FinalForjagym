@@ -61,25 +61,6 @@ public class TarjetaServiceImpl implements TarjetaService {
         return tarjetaMapper.toModelList(tarjetaRepository.findAll());
     }
 
-    /*@Override
-    @Transactional(readOnly = true)
-    public List<Tarjeta> listarPorCliente(Long idCliente) {
-        return clienteTarjetaRepository
-                .findByClienteIdAndEstado(idCliente, EstadoTarjeta.ACTIVA).stream()
-                .map(v -> tarjetaMapper.toModel(v.getTarjeta()))
-                .toList();
-    }
-
-    @Override
-    @Transactional
-    public void descartarTarjeta(Long idCliente, Long idTarjeta) {
-        ClienteTarjetaEntity vinculo = clienteTarjetaRepository
-                .findByClienteIdAndTarjetaId(idCliente, idTarjeta)
-                .orElseThrow(() -> new RuntimeException("El cliente no tiene esta tarjeta"));
-
-        vinculo.descartar();
-        clienteTarjetaRepository.save(vinculo);
-    }*/
 
     @Override
     @Transactional
@@ -169,14 +150,7 @@ public class TarjetaServiceImpl implements TarjetaService {
                 .orElseGet(() -> tarjetaRepository.saveAndFlush(tarjeta));
     }
 
-    /*private void vincularConCliente(ClienteEntity cliente, TarjetaEntity tarjetaEntity) {
-        ClienteTarjetaEntity vinculo = clienteTarjetaRepository
-                .findByClienteIdAndTarjetaId(cliente.getId(), tarjetaEntity.getId())
-                .orElseGet(() -> new ClienteTarjetaEntity(cliente, tarjetaEntity));
 
-        vinculo.activar();
-        clienteTarjetaRepository.save(vinculo);
-    }*/
 
     private void validarVencimiento(int mes, int anio) {
         if (mes < 1 || mes > 12) {

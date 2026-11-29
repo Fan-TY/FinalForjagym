@@ -11,7 +11,6 @@ public interface SuscripcionClienteService {
     List<DetalleCompra> listarPorCliente(Long idCliente);
     List<DetalleCompra> listarActivasPorCliente(Long idCliente);
     boolean tieneActiva(Long idCliente);
-    // No se borra: solo pasa a CANCELADO
     DetalleCompra cancelar(Long id);
     DetalleCompra buscarPorCompra(Long idCompra);
 }

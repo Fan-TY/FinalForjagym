@@ -68,15 +68,6 @@ public class BoletaServiceImpl implements BoletaService {
                 detalleCompraRepository.findByCompra_ClienteEntity_IdAndEstado(idCliente, EstadoSuscripcion.ACTIVA));
     }
 
-    /*@Override
-    public DetalleCompra ocultar(Long idCliente, Long idBoleta) {
-        DetalleCompraEntity boleta = buscarEntidad(idBoleta);
-        validarPertenencia(boleta, idCliente);
-
-        boleta.ocultar();
-        return detalleCompraMapper.toModel(boleta);
-    }*/
-
     private CompraEntity buscarCompra(Long idCompra) {
         return compraRepository.findById(idCompra)
                 .orElseThrow(() -> new RuntimeException("Compra no encontrada: " + idCompra));
