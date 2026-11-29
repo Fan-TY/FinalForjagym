@@ -1,31 +1,25 @@
+
 package com.sp.forjagym.controller.cliente;
 
-import com.sp.forjagym.controller.DatosDePrueba;
-import com.sp.forjagym.model.planes.Categoria;
-import com.sp.forjagym.model.planes.Plan;
+import com.sp.forjagym.service.planes.PlanService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-
 @Controller
 @RequestMapping("/cliente/planes")
 public class PlanClienteController {
 
+    private final PlanService planService;
+
+    public PlanClienteController(PlanService planService) {
+        this.planService = planService;
+    }
+
     @GetMapping
     public String planes(Model model) {
-        Map<Categoria, List<Plan>> planesPorCategoria = DatosDePrueba.planes().stream()
-                .filter(plan -> plan.getCategoria() != null)
-                .sorted(Comparator.comparing((Plan plan) -> plan.getCategoria().getNombre())
-                        .thenComparing(Plan::getPrecio))
-                .collect(Collectors.groupingBy(Plan::getCategoria, LinkedHashMap::new, Collectors.toList()));
-        model.addAttribute("planesPorCategoria", planesPorCategoria);
+        model.addAttribute("planes", planService.listarPlanesActivos());
         return "cliente/planes";
     }
 }
