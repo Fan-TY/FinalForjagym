@@ -100,7 +100,6 @@ public class CompraServiceImpl implements CompraService {
 
         CompraEntity entity = new CompraEntity();
         entity.setClienteEntity(cliente);
-        entity.setTarjetaEntity(tarjeta);
         entity.setTotal(total);
         entity.setFecha(LocalDateTime.now());
         entity.setEstado(EstadoCompra.PAGADA);
