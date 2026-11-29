@@ -11,6 +11,7 @@ import com.sp.forjagym.model.compra.DetalleCompra;
 import com.sp.forjagym.model.compra.EstadoCompra;
 import com.sp.forjagym.model.compra.EstadoSuscripcion;
 import com.sp.forjagym.model.planes.Beneficio;
+import com.sp.forjagym.model.planes.Categoria;
 import com.sp.forjagym.model.planes.EstadoPlan;
 import com.sp.forjagym.model.planes.Plan;
 
@@ -29,15 +30,26 @@ public class DatosDePrueba {
         List<Beneficio> beneficios = List.of(
                 new Beneficio(1L, "Acceso a la sala de pesas"),
                 new Beneficio(2L, "Acceso a la zona de cardio"));
-        return new Plan(1L, null, new ArrayList<>(), beneficios,
-                "Plan de prueba", new BigDecimal("80.00"), 30, EstadoPlan.activo);
+        return new Plan(1L, null,
+                new ArrayList<>(List.of(new Categoria(1L, "Fuerza", "Entrenamiento con pesas"))),
+                beneficios, "Plan de prueba", new BigDecimal("80.00"), 30, EstadoPlan.activo);
+    }
+
+    public static Plan plan2() {
+        return new Plan(2L, null,
+                new ArrayList<>(List.of(new Categoria(2L, "Grupal", "Clases dirigidas"))),
+                List.of(new Beneficio(3L, "Clases grupales")),
+                "Plan trimestral", new BigDecimal("200.00"), 90, EstadoPlan.inactivo);
+    }
+
+    public static List<Plan> planes() {
+        return List.of(plan(), plan2());
     }
 
     public static Tarjeta tarjeta() {
-        return new Tarjeta(1L,1L,"1111","Carla Vega",
-                new BigDecimal("80.00"), EstadoTarjeta.disponible, TipoTarjeta.VISA,
-                YearMonth.of(2028, 12)
-        );
+        return new Tarjeta(1L, 1L, "1111", "Carla Vega",
+                new BigDecimal("80.00"), EstadoTarjeta.activo, TipoTarjeta.VISA,
+                YearMonth.of(2028, 12));
     }
 
     public static Cliente cliente() {
@@ -52,10 +64,9 @@ public class DatosDePrueba {
     }
 
     public static Compra compra() {
-        return new Compra(1L, cliente(), tarjeta(),
+        return new Compra(1L, cliente(), "1111",
                 new ArrayList<>(List.of(detalle())), LocalDateTime.now(),
-                new BigDecimal("80.00"), EstadoCompra.PAGADA
-        );
+                new BigDecimal("80.00"), EstadoCompra.PAGADA);
     }
 
     public static Admin admin() {

@@ -20,8 +20,9 @@ public class PlanEntity {
     @JoinColumn(name = "administrador_id", nullable = false)
     private AdminEntity adminEntity;
 
-    @OneToMany(mappedBy = "planEntity", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<CategoriaEntity> categorias = new ArrayList<>();
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "categoria_id", nullable = false)
+    private CategoriaEntity categoriaEntity;
 
     @OneToMany(mappedBy = "planEntity", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<BeneficioEntity> beneficios = new ArrayList<>();
@@ -58,12 +59,12 @@ public class PlanEntity {
         this.adminEntity = adminEntity;
     }
 
-    public List<CategoriaEntity> getCategorias() {
-        return categorias;
+    public CategoriaEntity getCategoriaEntity() {
+        return categoriaEntity;
     }
 
-    public void setCategorias(List<CategoriaEntity> categorias) {
-        this.categorias = categorias;
+    public void setCategoriaEntity(CategoriaEntity categoriaEntity) {
+        this.categoriaEntity = categoriaEntity;
     }
 
     public List<BeneficioEntity> getBeneficios() {

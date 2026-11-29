@@ -2,8 +2,6 @@ package com.sp.forjagym.entity.cliente;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Table(name = "clientes")
@@ -13,8 +11,8 @@ public class ClienteEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToMany(mappedBy = "clienteEntity")
-    private List<TarjetaEntity> tarjetas = new ArrayList<>();
+    @OneToOne(mappedBy = "clienteEntity")
+    private TarjetaEntity tarjeta;
 
     @Column(nullable = false, length = 50, unique = true)
     private String correo;
@@ -51,6 +49,14 @@ public class ClienteEntity {
         this.id = id;
     }
 
+    public TarjetaEntity getTarjeta() {
+        return tarjeta;
+    }
+
+    public void setTarjeta(TarjetaEntity tarjeta) {
+        this.tarjeta = tarjeta;
+    }
+
     public String getCorreo() {
         return correo;
     }
@@ -59,22 +65,28 @@ public class ClienteEntity {
         this.correo = correo;
     }
 
-    public String getPassword() { return password; }
-
-    public void setPassword(String password) { this.password = password; }
-
     public String getNombre() {
         return nombre;
     }
 
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
 
     public String getApellido() {
         return apellido;
     }
 
+    public void setApellido(String apellido) {
+        this.apellido = apellido;
+    }
 
     public String getDni() {
         return dni;
+    }
+
+    public void setDni(String dni) {
+        this.dni = dni;
     }
 
     public String getTelefono() {
@@ -85,6 +97,14 @@ public class ClienteEntity {
         this.telefono = telefono;
     }
 
+    public LocalDate getFechaNacimiento() {
+        return fechaNacimiento;
+    }
+
+    public void setFechaNacimiento(LocalDate fechaNacimiento) {
+        this.fechaNacimiento = fechaNacimiento;
+    }
+
     public String getContactoEmergencia() {
         return contactoEmergencia;
     }
@@ -93,33 +113,11 @@ public class ClienteEntity {
         this.contactoEmergencia = contactoEmergencia;
     }
 
-    public LocalDate getFechaNacimiento() {
-        return fechaNacimiento;
+    public String getPassword() {
+        return password;
     }
 
-    public List<TarjetaEntity> getTarjetas() {
-        return tarjetas;
+    public void setPassword(String password) {
+        this.password = password;
     }
-
-    public void setTarjetas(List<TarjetaEntity> tarjetas) {
-        this.tarjetas = tarjetas;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public void setApellido(String apellido) {
-        this.apellido = apellido;
-    }
-
-    public void setDni(String dni) {
-        this.dni = dni;
-    }
-
-    public void setFechaNacimiento(LocalDate fechaNacimiento) {
-        this.fechaNacimiento = fechaNacimiento;
-    }
-
-
 }

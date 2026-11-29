@@ -1,7 +1,6 @@
 package com.sp.forjagym.entity.compra;
 
 import com.sp.forjagym.entity.cliente.ClienteEntity;
-import com.sp.forjagym.entity.cliente.TarjetaEntity;
 import com.sp.forjagym.model.compra.EstadoCompra;
 import jakarta.persistence.*;
 
@@ -22,9 +21,8 @@ public class CompraEntity {
     @JoinColumn(name = "cliente_id", nullable = false)
     private ClienteEntity clienteEntity;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "tarjeta_id", nullable = false)
-    private TarjetaEntity tarjetaEntity;
+    @Column(name = "tarjeta_enmascarada", nullable = false, length = 4)
+    private String tarjetaEnmascarada;
 
     @OneToMany(mappedBy = "compra", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<DetalleCompraEntity> detalles = new ArrayList<>();
@@ -42,7 +40,6 @@ public class CompraEntity {
     public CompraEntity() {
     }
 
-
     public Long getId() {
         return id;
     }
@@ -59,14 +56,13 @@ public class CompraEntity {
         this.clienteEntity = clienteEntity;
     }
 
-    public TarjetaEntity getTarjetaEntity() {
-        return tarjetaEntity;
+    public String getTarjetaEnmascarada() {
+        return tarjetaEnmascarada;
     }
 
-    public void setTarjetaEntity(TarjetaEntity tarjetaEntity) {
-        this.tarjetaEntity = tarjetaEntity;
+    public void setTarjetaEnmascarada(String tarjetaEnmascarada) {
+        this.tarjetaEnmascarada = tarjetaEnmascarada;
     }
-
 
     public List<DetalleCompraEntity> getDetalles() {
         return detalles;
