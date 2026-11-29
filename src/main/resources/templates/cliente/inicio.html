@@ -14,7 +14,7 @@
 <div th:replace="~{fragments/fragment_cliente :: header}"></div>
 
 <main>
-    
+
     <section class="hero-inicio">
         <img th:src="@{/img/banner.jpg}" alt="Imagen de un gimnasio" class="hero-imagen">
         <div class="hero-sombra"></div>
@@ -32,7 +32,7 @@
             </div>
         </div>
     </section>
-    
+
     <section class="py-4 seccion-estadisticas">
         <div class="container">
             <div class="row text-center g-4">
@@ -59,7 +59,7 @@
             </div>
         </div>
     </section>
-    
+
     <section class="py-5 bg-white">
         <div class="container">
             <h2 class="text-center mb-5">¿Por qué elegir ForjaGYM?</h2>
@@ -88,56 +88,7 @@
             </div>
         </div>
     </section>
-    
-    <section id="planes" class="py-5 bg-light">
-        <div class="container">
-            <h2 class="text-center mb-5">Nuestros planes</h2>
-            <div class="row g-4 justify-content-center">
 
-                <div class="col-md-4">
-                    <div class="tarjeta-plan">
-                        <h3>Básico</h3>
-                        <p class="precio-plan">S/ 80.00 <span>/mes</span></p>
-                        <ul class="lista-plan">
-                            <li><i class="bi bi-check-lg"></i> Acceso a sala de musculación</li>
-                            <li><i class="bi bi-check-lg"></i> Horario general</li>
-                            <li><i class="bi bi-check-lg"></i> Evaluación inicial</li>
-                        </ul>
-                        <a th:href="@{/cliente/planes}" class="btn btn-primary">Ver plan</a>
-                    </div>
-                </div>
-
-                <div class="col-md-4">
-                    <div class="tarjeta-plan tarjeta-plan-destacada">
-                        <span class="badge-popular">Más elegido</span>
-                        <h3>Fuerza Total</h3>
-                        <p class="precio-plan">S/ 120.00 <span>/mes</span></p>
-                        <ul class="lista-plan">
-                            <li><i class="bi bi-check-lg"></i> Todo lo del plan Básico</li>
-                            <li><i class="bi bi-check-lg"></i> Clases grupales ilimitadas</li>
-                            <li><i class="bi bi-check-lg"></i> Plan de nutrición básico</li>
-                        </ul>
-                        <a th:href="@{/cliente/planes}" class="btn btn-primary">Ver plan</a>
-                    </div>
-                </div>
-
-                <div class="col-md-4">
-                    <div class="tarjeta-plan">
-                        <h3>Elite</h3>
-                        <p class="precio-plan">S/ 180.00 <span>/mes</span></p>
-                        <ul class="lista-plan">
-                            <li><i class="bi bi-check-lg"></i> Todo lo del plan Fuerza Total</li>
-                            <li><i class="bi bi-check-lg"></i> Entrenador personal</li>
-                            <li><i class="bi bi-check-lg"></i> Nutrición personalizada</li>
-                        </ul>
-                        <a th:href="@{/cliente/planes}" class="btn btn-primary">Ver plan</a>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </section>
-    
     <section class="py-5 bg-white">
         <div class="container">
             <h2 class="text-center mb-5">Lo que dicen nuestros miembros</h2>
@@ -172,7 +123,7 @@
             </div>
         </div>
     </section>
-    
+
     <section class="py-5 seccion-cta">
         <div class="container">
             <div class="caja-cta text-center bg-white rounded-4 p-5">

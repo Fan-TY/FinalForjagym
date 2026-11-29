@@ -33,7 +33,7 @@
 
     <div class="alert alert-success mt-3" th:if="${exito}" th:text="${exito}"></div>
     <div class="alert alert-danger mt-3" th:if="${error}" th:text="${error}"></div>
-    
+
     <ul class="nav nav-tabs mt-4">
       <li class="nav-item">
         <a class="nav-link fw-bold"
@@ -46,7 +46,7 @@
            th:href="@{/admin/planes(vista='categorias')}">Categorías</a>
       </li>
     </ul>
-    
+
     <div class="card border-0 shadow-sm mt-3" th:if="${vista == 'planes'}">
       <div class="table-responsive">
         <table class="table table-striped align-middle mb-0">
@@ -56,7 +56,7 @@
             <th scope="col">Duración</th>
             <th scope="col">Precio</th>
             <th scope="col">Beneficios</th>
-            <th scope="col">Categorías</th>
+            <th scope="col">Categoría</th>
             <th scope="col">Estado</th>
             <th scope="col">Acciones</th>
           </tr>
@@ -70,7 +70,10 @@
             <td th:text="${p.duracionDias} + ' días'">30 días</td>
             <td th:text="|S/ ${#numbers.formatDecimal(p.precio, 1, 'COMMA', 2, 'POINT')}|">S/ 120.00</td>
             <td th:text="${#lists.size(p.beneficios)}">3</td>
-            <td th:text="${#lists.size(p.categorias)}">2</td>
+            <td>
+              <span class="badge bg-danger-subtle text-danger me-1" th:each="c : ${p.categorias}" th:text="${c.nombre}">Fuerza</span>
+              <span class="text-secondary small" th:if="${#lists.isEmpty(p.categorias)}">Sin categoría</span>
+            </td>
             <td>
               <span class="badge"
                     th:classappend="${p.estadoPlan.name() == 'activo'} ? 'bg-success' : 'bg-secondary'"
@@ -84,27 +87,15 @@
         </table>
       </div>
     </div>
-    
+
     <div class="row g-4 mt-1" th:if="${vista == 'categorias'}">
-      
+
       <div class="col-lg-4">
         <div class="card border-0 shadow-sm">
           <div class="card-body">
             <h5 class="text-danger fw-bold">Nueva categoría</h5>
-            <p class="text-secondary small">Asigna una categoría a un plan existente.</p>
-
-            <div class="alert alert-warning" th:if="${#lists.isEmpty(planes)}">
-              Primero crea un plan para poder agregar categorías.
-            </div>
-
-            <form th:action="@{/admin/planes/categorias/crear}" method="post" th:unless="${#lists.isEmpty(planes)}">
-              <div class="mb-3">
-                <label for="idPlanCategoria" class="form-label">Plan</label>
-                <select id="idPlanCategoria" name="idPlan" class="form-select" required>
-                  <option value="" disabled selected>Selecciona un plan</option>
-                  <option th:each="p : ${planes}" th:value="${p.id}" th:text="${p.nombre}">Plan</option>
-                </select>
-              </div>
+            <p class="text-secondary small">Crea la categoría. Después podrás asignarla a un plan al crearlo o editarlo.</p>
+            <form th:action="@{/admin/categorias/crear}" method="post">
               <div class="mb-3">
                 <label for="nombreCategoria" class="form-label">Nombre</label>
                 <input type="text" id="nombreCategoria" name="nombre" class="form-control" maxlength="50" required>
@@ -118,26 +109,24 @@
           </div>
         </div>
       </div>
-      
+
       <div class="col-lg-8">
-        <div class="card border-0 shadow-sm mb-3" th:each="p : ${planes}">
-          <div class="card-header bg-white d-flex justify-content-between align-items-center">
-            <span class="fw-bold text-secondary" th:text="${p.nombre}">Fuerza Total</span>
-            <span class="badge bg-danger-subtle text-danger" th:text="${#lists.size(p.categorias)} + ' categorías'">2 categorías</span>
-          </div>
+        <div class="card border-0 shadow-sm">
           <div class="card-body">
-            <p class="text-secondary mb-0" th:if="${#lists.isEmpty(p.categorias)}">Este plan aún no tiene categorías.</p>
-            <table class="table table-sm mb-0" th:unless="${#lists.isEmpty(p.categorias)}">
+            <p class="text-secondary mb-0" th:if="${#lists.isEmpty(categorias)}">Aún no hay categorías creadas.</p>
+            <table class="table table-sm mb-0" th:unless="${#lists.isEmpty(categorias)}">
               <thead>
               <tr>
+                <th scope="col">ID</th>
                 <th scope="col">Categoría</th>
                 <th scope="col">Descripción</th>
               </tr>
               </thead>
               <tbody>
-              <tr th:each="c : ${p.categorias}">
-                <td class="fw-bold" th:text="${c.nombre}">Categoría</td>
-                <td th:text="${c.descripcion}">Descripción</td>
+              <tr th:each="c : ${categorias}">
+                <td th:text="${c.id}">1</td>
+                <td class="fw-bold" th:text="${c.nombre}">Fuerza</td>
+                <td th:text="${c.descripcion}">Entrenamiento con pesas</td>
               </tr>
               </tbody>
             </table>

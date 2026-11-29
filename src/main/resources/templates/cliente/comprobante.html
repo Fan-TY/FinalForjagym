@@ -15,7 +15,7 @@
 
 <main>
     <div class="container py-5">
-        
+
         <div class="text-center mb-4" th:if="${nueva}">
             <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>
             <p class="fw-bold text-primary fs-2 mb-0">¡COMPRA REALIZADA!</p>
@@ -48,7 +48,7 @@
                         </div>
 
                         <hr>
-                        
+
                         <div class="mb-3" th:each="d : ${compra.detalles}">
                             <div class="d-flex justify-content-between">
                                 <span class="fw-bold" th:text="${d.plan.nombre}">Plan</span>

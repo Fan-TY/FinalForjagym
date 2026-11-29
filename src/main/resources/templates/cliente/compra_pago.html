@@ -25,7 +25,7 @@
                         <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
 
                         <form th:action="@{/cliente/compra/pago}" th:object="${pago}" method="post">
-                            
+
                             <div class="mb-4" th:if="${!#lists.isEmpty(tarjetas)}">
                                 <label for="idTarjeta" class="form-label fw-bold">Tarjeta</label>
                                 <select id="idTarjeta" name="idTarjeta" class="form-select">
@@ -36,7 +36,7 @@
                                     </option>
                                 </select>
                             </div>
-                            
+
                             <div id="bloqueTarjetaNueva">
                                 <div class="mb-3">
                                     <label for="titular" class="form-label">Nombre del titular</label>

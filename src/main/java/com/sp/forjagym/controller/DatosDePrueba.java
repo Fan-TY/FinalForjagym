@@ -79,4 +79,9 @@ public class DatosDePrueba {
                 new HorarioAdmin(1L, DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(14, 0), null),
                 new HorarioAdmin(2L, DayOfWeek.WEDNESDAY, LocalTime.of(14, 0), LocalTime.of(20, 0), null));
     }
+
+    public static DetalleCompra detalle2() {
+        return new DetalleCompra(2L, plan2(), new BigDecimal("200.00"),
+                LocalDate.now(), LocalDate.now().plusDays(90), EstadoSuscripcion.ACTIVA);
+    }
 }

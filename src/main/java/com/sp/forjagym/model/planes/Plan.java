@@ -81,4 +81,8 @@ public class Plan {
                 .map(d -> new Beneficio(null, d))
                 .collect(Collectors.toCollection(ArrayList::new));
     }
+
+    public Categoria getCategoria() {
+        return categorias == null || categorias.isEmpty() ? null : categorias.get(0);
+    }
 }

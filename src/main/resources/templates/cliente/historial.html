@@ -56,6 +56,12 @@
                         <a class="btn btn-sm btn-outline-primary" th:href="@{/cliente/historial/{id}(id=${compra.id})}">
                             <i class="bi bi-eye"></i> Ver comprobante
                         </a>
+                        <form th:action="@{/cliente/historial/{id}/eliminar(id=${compra.id})}" method="post" class="d-inline ms-1"
+                              onsubmit="return confirm('¿Eliminar esta compra del historial?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i> Eliminar
+                            </button>
+                        </form>
                     </td>
                 </tr>
                 </tbody>

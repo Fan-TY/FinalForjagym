@@ -6,6 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface CategoriaRepository extends JpaRepository<CategoriaEntity, Long> {
-    List<CategoriaEntity> findByPlanEntity_Id(Long idPlan);
+    List<CategoriaEntity> findByPlanes_Id(Long idPlan);
     boolean existsByNombre(String nombre);
 }
