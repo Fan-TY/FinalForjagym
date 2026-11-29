@@ -8,6 +8,7 @@ import com.sp.forjagym.model.cliente.Tarjeta;
 import com.sp.forjagym.model.cliente.TipoTarjeta;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -68,5 +69,15 @@ public class TarjetaMapper {
                 .filter(Objects::nonNull)
                 .map(this::toModel)
                 .toList();
+    }
+
+    
+    public void descontarSaldo(TarjetaEntity entity, BigDecimal monto) {
+        entity.setSaldo(entity.getSaldo().subtract(monto));
+    }
+
+    public String ultimosDigitos(String numero) {
+        String digitos = numero.replace(" ", "");
+        return digitos.substring(digitos.length() - 4);
     }
 }
