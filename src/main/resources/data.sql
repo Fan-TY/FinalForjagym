@@ -78,7 +78,6 @@ FROM planes p
 CROSS JOIN (VALUES ('Clases grupales ilimitadas'), ('Acceso a la zona de cardio'), ('Seguimiento mensual con entrenador')) AS b(descripcion)
 WHERE p.nombre = 'Clases Total';
 
--- TARJETAS
 
 
 INSERT INTO tarjetas (numero, numero_enmascarado, cvv, titular, saldo, estado, tipo_tarjeta, fecha_expiracion) VALUES

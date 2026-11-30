@@ -11,5 +11,4 @@ public interface BoletaService {
     List<DetalleCompra> listar();
 
     List<DetalleCompra> listarPorCliente(Long idCliente);
-    //DetalleCompra ocultar(Long idCliente, Long idBoleta);
 }

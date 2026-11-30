@@ -130,7 +130,7 @@
       </div>
     </div>
 
-    <!-- Accesos rápidos -->
+
     <div class="row g-4 mt-1">
       <div class="col-12">
         <div class="card border-0 shadow-sm"><div class="card-body">
@@ -369,7 +369,6 @@
       });
     }
 
-    /* ---------- Todo junto ---------- */
     function pintarTodo() {
       var existe = datos.resumen.metricas.some(function (m) { return m.clave === claveActiva; });
       if (!existe && datos.resumen.metricas.length) claveActiva = datos.resumen.metricas[0].clave;
