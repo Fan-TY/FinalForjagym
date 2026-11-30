@@ -65,7 +65,11 @@ public class Tarjeta {
     }
 
     public boolean estaDisponible() {
-        return estado == EstadoTarjeta.activo;
+        return estado == EstadoTarjeta.inactivo && clienteId == null;
+    }
+
+    public boolean puedeSerUsadaPor(Long idCliente) {
+        return estado == EstadoTarjeta.activo && clienteId != null && clienteId.equals(idCliente);
     }
 
     public boolean estaVencida() {
@@ -76,10 +80,6 @@ public class Tarjeta {
         return saldo != null && monto != null && saldo.compareTo(monto) >= 0;
     }
 
-    public boolean puedeSerUsadaPor(Long idCliente) {
-        if (estado == EstadoTarjeta.activo) {
-            return true;
-        }
-        return clienteId != null && clienteId.equals(idCliente);
-    }
+
+
 }

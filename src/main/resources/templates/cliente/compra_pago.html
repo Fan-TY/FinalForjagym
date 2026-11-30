@@ -16,7 +16,7 @@
 <main>
     <div class="container py-5">
         <p class="fw-bold text-primary fs-2 mb-0">MÉTODO DE PAGO</p>
-        <p class="fs-5 text-secondary">Ingresa los datos de tu tarjeta para completar la compra.</p>
+        <p class="fs-5 text-secondary">Completa los datos de pago para finalizar la compra.</p>
 
         <div class="row mt-4">
             <div class="col-lg-7 mb-4">
@@ -26,24 +26,21 @@
 
                         <form th:action="@{/cliente/compra/pago}" th:object="${pago}" method="post">
 
-                            <div class="mb-4" th:if="${!#lists.isEmpty(tarjetas)}">
-                                <label for="idTarjeta" class="form-label fw-bold">Tarjeta</label>
-                                <select id="idTarjeta" name="idTarjeta" class="form-select">
-                                    <option value="">Usar una tarjeta nueva</option>
-                                    <option th:each="t : ${tarjetas}" th:value="${t.id}"
-                                            th:text="${t.tipoTarjeta} + ' terminada en ' + ${t.numeroEnmascarado}">
+                            <div class="mb-4" th:if="${!#lists.isEmpty(tarjetas)}" th:with="tarjeta=${tarjetas[0]}">
+                                <label class="form-label fw-bold">Tarjeta registrada</label>
+                                <div class="border rounded p-3 bg-light">
+                                    <p class="fw-bold mb-1"
+                                       th:text="${tarjeta.tipoTarjeta} + ' terminada en ' + ${tarjeta.numeroEnmascarado}">
                                         VISA terminada en 1111
-                                    </option>
-                                </select>
+                                    </p>
+                                    <p class="text-secondary small mb-0" th:text="${tarjeta.titular}">Titular</p>
+                                </div>
+                                <div class="form-text">
+                                    Se usará esta tarjeta para el pago. Para usar otra, elimínala primero desde Mi perfil.
+                                </div>
                             </div>
 
-                            <div id="bloqueTarjetaNueva">
-                                <div class="mb-3">
-                                    <label for="titular" class="form-label">Nombre del titular</label>
-                                    <input type="text" id="titular" class="form-control" th:field="*{titular}"
-                                           placeholder="Como aparece en la tarjeta" maxlength="100">
-                                    <div class="text-danger small" th:if="${#fields.hasErrors('titular')}" th:errors="*{titular}"></div>
-                                </div>
+                            <div id="bloqueTarjetaNueva" th:if="${#lists.isEmpty(tarjetas)}">
                                 <div class="mb-3">
                                     <label for="numeroTarjeta" class="form-label">Número de tarjeta</label>
                                     <input type="text" id="numeroTarjeta" class="form-control" th:field="*{numeroTarjeta}"
@@ -75,7 +72,7 @@
                             <div class="d-flex gap-2">
                                 <a th:href="@{/cliente/compra/resumen}" class="btn btn-outline-secondary">Volver</a>
                                 <button type="submit" class="btn btn-primary flex-grow-1">
-                                    Pagar S/ <span th:text="${#numbers.formatDecimal(plan.precio, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                                    Pagar S/ <span th:text="${#numbers.formatDecimal(carrito.total, 1, 'COMMA', 2, 'POINT')}">0.00</span>
                                 </button>
                             </div>
                         </form>
@@ -86,14 +83,24 @@
             <div class="col-lg-5 mb-4">
                 <div class="card">
                     <div class="card-header">
-                        <p class="fs-5 fw-bold mb-0">Tu plan</p>
+                        <p class="fs-5 fw-bold mb-0">Tu compra</p>
                     </div>
                     <div class="card-body">
-                        <p class="fs-5 fw-bold text-primary mb-1" th:text="${plan.nombre}">Plan</p>
-                        <p class="text-secondary mb-0">
-                            <span th:text="${plan.duracionDias}">30</span> días &middot;
-                            S/ <span th:text="${#numbers.formatDecimal(plan.precio, 1, 'COMMA', 2, 'POINT')}">0.00</span>
-                        </p>
+                        <div class="mb-3" th:each="p : ${carrito.planes}">
+                            <div class="d-flex justify-content-between">
+                                <span class="fw-bold text-primary" th:text="${p.nombre}">Plan</span>
+                                <span>S/ <span th:text="${#numbers.formatDecimal(p.precio, 1, 'COMMA', 2, 'POINT')}">0.00</span></span>
+                            </div>
+                            <div class="text-secondary small">
+                                <span th:text="${p.duracionDias}">30</span> días
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between fw-bold fs-5">
+                            <span>Total</span>
+                            <span class="text-primary">S/ <span
+                                    th:text="${#numbers.formatDecimal(carrito.total, 1, 'COMMA', 2, 'POINT')}">0.00</span></span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -103,14 +110,5 @@
 
 <div th:replace="~{fragments/fragment_cliente :: footer}"></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    const selector = document.getElementById('idTarjeta');
-    const bloqueNueva = document.getElementById('bloqueTarjetaNueva');
-    if (selector) {
-        selector.addEventListener('change', function () {
-            bloqueNueva.classList.toggle('d-none', selector.value !== '');
-        });
-    }
-</script>
 </body>
 </html>

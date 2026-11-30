@@ -13,4 +13,5 @@ public interface SuscripcionClienteService {
     boolean tieneActiva(Long idCliente);
     DetalleCompra cancelar(Long id);
     DetalleCompra buscarPorCompra(Long idCompra);
+    void validarCategoriaDisponible(Long idCliente, Long idPlan);
 }

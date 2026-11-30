@@ -10,6 +10,7 @@ import com.sp.forjagym.model.planes.Categoria;
 import com.sp.forjagym.model.planes.Plan;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -84,13 +85,34 @@ public class PlanMapper {
         entity.setPrecio(dto.getPrecio());
         entity.setDuracionDias(dto.getDuracionDias());
         entity.setEstadoPlan(dto.getEstadoPlan());
-        entity.getBeneficios().clear();
-        separar(dto.getBeneficios()).forEach(descripcion -> {
-            BeneficioEntity beneficio = new BeneficioEntity();
-            beneficio.setDescripcion(descripcion);
-            beneficio.setPlanEntity(entity);
-            entity.getBeneficios().add(beneficio);
-        });
+        sincronizarBeneficios(entity, separar(dto.getBeneficios()));
+    }
+
+    private void sincronizarBeneficios(PlanEntity plan, List<String> descripciones) {
+        List<BeneficioEntity> sinAsignar = new ArrayList<>(plan.getBeneficios());
+        BeneficioEntity[] resultado = new BeneficioEntity[descripciones.size()];
+
+        for (int i = 0; i < descripciones.size(); i++) {
+            for (BeneficioEntity actual : sinAsignar) {
+                if (actual.getDescripcion().equals(descripciones.get(i))) {
+                    resultado[i] = actual;
+                    sinAsignar.remove(actual);
+                    break;
+                }
+            }
+        }
+
+        for (int i = 0; i < resultado.length; i++) {
+            if (resultado[i] == null) {
+                BeneficioEntity beneficio = sinAsignar.isEmpty() ? new BeneficioEntity() : sinAsignar.remove(0);
+                beneficio.setDescripcion(descripciones.get(i));
+                beneficio.setPlanEntity(plan);
+                resultado[i] = beneficio;
+            }
+        }
+
+        plan.getBeneficios().clear();
+        plan.getBeneficios().addAll(Arrays.asList(resultado));
     }
 
     public PlanDto toDto(PlanEntity entity) {
@@ -117,6 +139,7 @@ public class PlanMapper {
                 .filter(linea -> !linea.isEmpty())
                 .toList();
     }
+
     public List<Plan> toModelList(List<PlanEntity> entities) {
         if (entities == null) return List.of();
         return entities.stream().map(this::toModel).toList();

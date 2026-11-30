@@ -26,11 +26,6 @@ public class PagoDto {
     @Pattern(regexp = "^[0-9]{3,4}$")
     private String cvv;
 
-    @NotBlank
-    @Size(max = 100)
-    @Pattern(regexp = "^[\\p{L} .'-]+$")
-    private String titular;
-
     @AssertTrue
     private boolean aceptaTerminos;
 
@@ -63,9 +58,6 @@ public class PagoDto {
 
     public String getCvv() { return cvv; }
     public void setCvv(String cvv) { this.cvv = cvv; }
-
-    public String getTitular() { return titular; }
-    public void setTitular(String titular) { this.titular = titular; }
 
     public boolean isAceptaTerminos() { return aceptaTerminos; }
     public void setAceptaTerminos(boolean aceptaTerminos) { this.aceptaTerminos = aceptaTerminos; }

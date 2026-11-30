@@ -42,14 +42,10 @@ public class TarjetaServiceImpl implements TarjetaService {
             throw new IllegalStateException("Ya tienes una tarjeta registrada. Elimínala antes de agregar otra");
         }
         TarjetaEntity tarjeta = buscarCoincidente(numero, vencimiento, cvv);
-        if (tarjeta.getClienteEntity() != null) {
+        if (tarjeta.getClienteEntity() != null || tarjeta.getEstado() != EstadoTarjeta.inactivo) {
             throw new IllegalStateException("La tarjeta no está disponible");
         }
-        tarjeta.setClienteEntity(cliente);
-        tarjeta.setEstado(EstadoTarjeta.activo);
-        if (tarjeta.getTitular() == null || tarjeta.getTitular().isBlank()) {
-            tarjeta.setTitular(cliente.getNombre() + " " + cliente.getApellido());
-        }
+        asignar(tarjeta, cliente);
         return tarjetaMapper.toModel(tarjetaRepository.save(tarjeta));
     }
 
@@ -59,6 +55,8 @@ public class TarjetaServiceImpl implements TarjetaService {
         TarjetaEntity tarjeta = tarjetaRepository.findByIdAndClienteEntity_Id(idTarjeta, idCliente)
                 .orElseThrow(() -> new IllegalArgumentException("La tarjeta no pertenece al cliente"));
         tarjeta.setClienteEntity(null);
+        tarjeta.setTitular(null);
+        tarjeta.setEstado(EstadoTarjeta.inactivo);
         tarjetaRepository.save(tarjeta);
     }
 
@@ -104,8 +102,7 @@ public class TarjetaServiceImpl implements TarjetaService {
         if (cliente.getTarjeta() != null && !cliente.getTarjeta().getId().equals(idTarjeta)) {
             throw new IllegalStateException("El cliente ya tiene otra tarjeta vinculada");
         }
-        tarjeta.setClienteEntity(cliente);
-        tarjeta.setEstado(EstadoTarjeta.activo);
+        asignar(tarjeta, cliente);
         tarjetaRepository.save(tarjeta);
     }
 
@@ -114,10 +111,18 @@ public class TarjetaServiceImpl implements TarjetaService {
     public Tarjeta validarPago(Long idCliente, String numero, String vencimiento, String cvv) {
         validarFormato(numero, vencimiento, cvv);
         TarjetaEntity tarjeta = buscarCoincidente(numero, vencimiento, cvv);
-        if (tarjeta.getClienteEntity() == null || !tarjeta.getClienteEntity().getId().equals(idCliente)) {
+        if (tarjeta.getEstado() != EstadoTarjeta.activo
+                || tarjeta.getClienteEntity() == null
+                || !tarjeta.getClienteEntity().getId().equals(idCliente)) {
             throw new IllegalArgumentException(NO_VALIDA);
         }
         return tarjetaMapper.toModel(tarjeta);
+    }
+
+    private void asignar(TarjetaEntity tarjeta, ClienteEntity cliente) {
+        tarjeta.setClienteEntity(cliente);
+        tarjeta.setEstado(EstadoTarjeta.activo);
+        tarjeta.setTitular(cliente.getNombre() + " " + cliente.getApellido());
     }
 
     private TarjetaEntity buscarCoincidente(String numero, String vencimiento, String cvv) {
@@ -126,8 +131,7 @@ public class TarjetaServiceImpl implements TarjetaService {
         YearMonth vence = YearMonth.parse(vencimiento.trim(), FORMATO);
         boolean coincide = cvv.trim().equals(tarjeta.getCvv())
                 && tarjeta.getFechaExpiracion() != null
-                && YearMonth.from(tarjeta.getFechaExpiracion()).equals(vence)
-                && tarjeta.getEstado() == EstadoTarjeta.activo;
+                && YearMonth.from(tarjeta.getFechaExpiracion()).equals(vence);
         if (!coincide) {
             throw new IllegalArgumentException(NO_VALIDA);
         }

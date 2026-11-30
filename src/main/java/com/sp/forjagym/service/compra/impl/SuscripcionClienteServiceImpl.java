@@ -16,7 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 
-// Cada DETALLE_COMPRA es una suscripción del cliente
 @Service
 @Transactional
 public class SuscripcionClienteServiceImpl implements SuscripcionClienteService {
@@ -36,8 +35,6 @@ public class SuscripcionClienteServiceImpl implements SuscripcionClienteService 
         this.detalleCompraMapper = detalleCompraMapper;
     }
 
-    // La regla "una sola suscripción activa" ya se valida en CompraService.comprarSuscripcion.
-    // Si BoletaService ya creó el detalle de esta compra, solo se deja ACTIVA; si no existe, se crea.
     @Override
     public DetalleCompra activarDesdeCompra(Long idCliente, Long idSuscripcion, Long idCompra) {
         CompraEntity compra = compraRepository.findById(idCompra)
@@ -88,7 +85,6 @@ public class SuscripcionClienteServiceImpl implements SuscripcionClienteService 
         return !activasVigentes(idCliente).isEmpty();
     }
 
-    // No se borra: solo pasa a CANCELADA
     @Override
     public DetalleCompra cancelar(Long id) {
         DetalleCompraEntity detalle = buscarEntidad(id);
@@ -105,7 +101,6 @@ public class SuscripcionClienteServiceImpl implements SuscripcionClienteService 
                 .orElse(null);
     }
 
-    // ACTIVA y que todavía no pasó su fecha de fin
     private List<DetalleCompraEntity> activasVigentes(Long idCliente) {
         LocalDate hoy = LocalDate.now();
         return detalleCompraRepository
@@ -117,5 +112,23 @@ public class SuscripcionClienteServiceImpl implements SuscripcionClienteService 
     private DetalleCompraEntity buscarEntidad(Long id) {
         return detalleCompraRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("La suscripción no existe"));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public void validarCategoriaDisponible(Long idCliente, Long idPlan) {
+        PlanEntity plan = planRepository.findById(idPlan)
+                .orElseThrow(() -> new IllegalArgumentException("El plan no existe"));
+
+        Long idCategoria = plan.getCategoriaEntity().getId();
+
+        boolean categoriaRepetida = activasVigentes(idCliente).stream()
+                .anyMatch(d -> d.getPlanEntity().getCategoriaEntity().getId().equals(idCategoria));
+
+        if (categoriaRepetida) {
+            throw new IllegalStateException(
+                    "Ya tienes un plan activo de la categoría " + plan.getCategoriaEntity().getNombre()
+                            + ". Solo puedes tener varios planes a la vez si son de categorías diferentes.");
+        }
     }
 }

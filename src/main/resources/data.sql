@@ -49,14 +49,43 @@ CROSS JOIN (VALUES ('SATURDAY'), ('SUNDAY')) AS d(dia)
 WHERE a.correo = 'turno.finsemana@forjagym.com';
 
 
+INSERT INTO categorias (nombre, descripcion) VALUES
+    ('Pesas', 'Entrenamiento con pesas para ganar fuerza y masa muscular'),
+    ('Clases Grupales', 'Clases dirigidas de cardio, funcional y baile con instructor');
 
 
+INSERT INTO planes (administrador_id, categoria_id, nombre, precio, duracion_dias, estado_plan)
+SELECT a.id, c.id, 'Pesas Mensual', 120.00, 30, 'activo'
+FROM administradores a
+CROSS JOIN categorias c
+WHERE a.correo = 'admin@forjagym.com' AND c.nombre = 'Pesas';
 
+INSERT INTO planes (administrador_id, categoria_id, nombre, precio, duracion_dias, estado_plan)
+SELECT a.id, c.id, 'Clases Total', 90.00, 30, 'activo'
+FROM administradores a
+CROSS JOIN categorias c
+WHERE a.correo = 'admin@forjagym.com' AND c.nombre = 'Clases Grupales';
 
+INSERT INTO beneficios (plan_id, descripcion)
+SELECT p.id, b.descripcion
+FROM planes p
+CROSS JOIN (VALUES ('Acceso a la sala de pesas'), ('Rutina personalizada de fuerza'), ('Casillero personal')) AS b(descripcion)
+WHERE p.nombre = 'Pesas Mensual';
 
+INSERT INTO beneficios (plan_id, descripcion)
+SELECT p.id, b.descripcion
+FROM planes p
+CROSS JOIN (VALUES ('Clases grupales ilimitadas'), ('Acceso a la zona de cardio'), ('Seguimiento mensual con entrenador')) AS b(descripcion)
+WHERE p.nombre = 'Clases Total';
+
+-- TARJETAS
 
 
 INSERT INTO tarjetas (numero, numero_enmascarado, cvv, titular, saldo, estado, tipo_tarjeta, fecha_expiracion) VALUES
-    ('4111111111111111', '1111', '123', 'Carla Vega', 1000.00, 'activo', 'VISA', '2030-12-01'),
-    ('4222222222222222', '2222', '456', 'Luis Torres', 300.00, 'activo', 'VISA', '2030-06-01'),
-    ('5555444433332222', '2222', '789', 'Ana Rojas', 50.00, 'activo', 'BCP', '2029-09-01');
+    ('4111111111111111', '1111', '123', NULL, 1000.00, 'inactivo', 'VISA', '2030-12-01'),
+    ('4222222222222222', '2222', '456', NULL, 300.00, 'inactivo', 'VISA', '2030-06-01'),
+    ('5555444433332222', '2222', '789', NULL, 50.00, 'inactivo', 'BCP', '2029-09-01'),
+    ('4000123456789010', '9010', '321', NULL, 500.00, 'inactivo', 'VISA', '2029-03-01'),
+    ('4532015112830366', '0366', '654', NULL, 800.00, 'inactivo', 'VISA', '2031-01-01'),
+    ('5100111122223333', '3333', '987', NULL, 150.00, 'inactivo', 'BCP', '2028-11-01'),
+    ('5200828282828210', '8210', '159', NULL, 2000.00, 'inactivo', 'BCP', '2031-08-01');

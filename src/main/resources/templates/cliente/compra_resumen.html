@@ -16,25 +16,39 @@
 <main>
     <div class="container py-5">
         <p class="fw-bold text-primary fs-2 mb-0">RESUMEN DE TU COMPRA</p>
-        <p class="fs-5 text-secondary">Revisa tu plan antes de continuar al pago.</p>
+        <p class="fs-5 text-secondary">Revisa tus planes antes de continuar al pago.</p>
 
-        <div th:if="${plan == null}" class="alert alert-warning mt-4">
-            Aún no has seleccionado un plan.
+        <div th:if="${error}" class="alert alert-danger mt-3" th:text="${error}"></div>
+        <div th:if="${exito}" class="alert alert-success mt-3" th:text="${exito}"></div>
+
+        <div th:if="${#lists.isEmpty(carrito.planes)}" class="alert alert-warning mt-4">
+            Tu carrito está vacío.
             <a th:href="@{/cliente/planes}" class="alert-link">Ver planes</a>
         </div>
 
-        <div class="row mt-4" th:if="${plan != null}">
+        <div class="row mt-4" th:unless="${#lists.isEmpty(carrito.planes)}">
             <div class="col-lg-7 mb-4">
-                <div class="card h-100">
-                    <div class="card-header">
-                        <p class="fs-4 fw-bold text-primary mb-0" th:text="${plan.nombre}">Plan</p>
+                <div class="card mb-3" th:each="p : ${carrito.planes}">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="fs-4 fw-bold text-primary mb-1" th:text="${p.nombre}">Plan</p>
+                            <span class="badge bg-secondary" th:if="${p.categoria != null}"
+                                  th:text="${p.categoria.nombre}">Categoría</span>
+                        </div>
+                        <form th:action="@{/cliente/planes/quitar}" method="post">
+                            <input type="hidden" name="idPlan" th:value="${p.id}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i> Quitar
+                            </button>
+                        </form>
                     </div>
                     <div class="card-body">
                         <p class="text-secondary mb-3">
-                            Duración: <span th:text="${plan.duracionDias}">30</span> días
+                            Duración: <span th:text="${p.duracionDias}">30</span> días &middot;
+                            S/ <span th:text="${#numbers.formatDecimal(p.precio, 1, 'COMMA', 2, 'POINT')}">0.00</span>
                         </p>
                         <ul class="list-unstyled text-secondary mb-0">
-                            <li class="mb-1" th:each="b : ${plan.beneficios}">
+                            <li class="mb-1" th:each="b : ${p.beneficios}">
                                 <i class="bi bi-check-lg text-primary me-1"></i>
                                 <span th:text="${b.descripcion}">Beneficio</span>
                             </li>
@@ -44,20 +58,28 @@
             </div>
 
             <div class="col-lg-5 mb-4">
-                <div class="card h-100">
+                <div class="card">
                     <div class="card-header">
                         <p class="fs-5 fw-bold mb-0">Detalle del pago</p>
                     </div>
                     <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2" th:each="p : ${carrito.planes}">
+                            <span th:text="${p.nombre}">Plan</span>
+                            <span>S/ <span th:text="${#numbers.formatDecimal(p.precio, 1, 'COMMA', 2, 'POINT')}">0.00</span></span>
+                        </div>
+                        <hr>
                         <div class="d-flex justify-content-between fw-bold fs-5">
                             <span>Total</span>
                             <span class="text-primary">S/ <span
-                                    th:text="${#numbers.formatDecimal(plan.precio, 1, 'COMMA', 2, 'POINT')}">0.00</span></span>
+                                    th:text="${#numbers.formatDecimal(carrito.total, 1, 'COMMA', 2, 'POINT')}">0.00</span></span>
                         </div>
                         <div class="d-grid gap-2 mt-4">
                             <a th:href="@{/cliente/compra/pago}" class="btn btn-primary">Continuar al pago</a>
-                            <a th:href="@{/cliente/planes}" class="btn btn-outline-secondary">Cambiar de plan</a>
+                            <a th:href="@{/cliente/planes}" class="btn btn-outline-secondary">Agregar otro plan</a>
                         </div>
+                        <p class="text-secondary small mt-3 mb-0">
+                            Solo puedes tener un plan por categoría.
+                        </p>
                     </div>
                 </div>
             </div>

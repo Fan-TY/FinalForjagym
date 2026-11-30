@@ -37,10 +37,10 @@ public class BoletaServiceImpl implements BoletaService {
     public DetalleCompra generarParaCompra(Long idCompra, Long idPlan) {
         CompraEntity compra = buscarCompra(idCompra);
         PlanEntity plan = planRepository.findById(idPlan).orElseThrow(() -> new IllegalArgumentException("El plan no existe"));
-        LocalDate fechaInicio=compra.getFecha().toLocalDate();
-        validarSinBoleta(idCompra);
+        LocalDate fechaInicio = compra.getFecha().toLocalDate();
+        validarSinBoleta(idCompra, idPlan);
 
-        DetalleCompra boleta = DetalleCompra.emitir(planMapper.toModel(plan),fechaInicio);
+        DetalleCompra boleta = DetalleCompra.emitir(planMapper.toModel(plan), fechaInicio);
         DetalleCompraEntity guardada = detalleCompraRepository.save(detalleCompraMapper.toEntity(boleta, compra));
         return detalleCompraMapper.toModel(guardada);
     }
@@ -49,6 +49,7 @@ public class BoletaServiceImpl implements BoletaService {
     public DetalleCompra buscarPorId(Long idBoleta) {
         return detalleCompraMapper.toModel(buscarEntidad(idBoleta));
     }
+
     @Override
     public DetalleCompra buscarPorCompra(Long idCompra) {
         DetalleCompraEntity entity = detalleCompraRepository.findByCompra_Id(idCompra).stream()
@@ -78,11 +79,14 @@ public class BoletaServiceImpl implements BoletaService {
                 .orElseThrow(() -> new RuntimeException("No existe la boleta " + idBoleta));
     }
 
-    private void validarSinBoleta(Long idCompra) {
-        if (!detalleCompraRepository.findByCompra_Id(idCompra).isEmpty()) {
-            throw new IllegalStateException("Esta compra ya tiene una boleta");
+    private void validarSinBoleta(Long idCompra, Long idPlan) {
+        boolean existe = detalleCompraRepository.findByCompra_Id(idCompra).stream()
+                .anyMatch(d -> d.getPlanEntity().getId().equals(idPlan));
+        if (existe) {
+            throw new IllegalStateException("Esta compra ya tiene una boleta de este plan");
         }
     }
+
     private void validarPertenencia(DetalleCompraEntity boleta, Long idCliente) {
         if (!boleta.getCompra().getId().equals(idCliente)) {
             throw new IllegalArgumentException("La boleta no pertenece a este cliente");

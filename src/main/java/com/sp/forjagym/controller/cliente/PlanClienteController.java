@@ -1,8 +1,7 @@
 package com.sp.forjagym.controller.cliente;
 
-import com.sp.forjagym.controller.SesionClave;
-import com.sp.forjagym.model.planes.EstadoPlan;
-import com.sp.forjagym.model.planes.Plan;
+import com.sp.forjagym.controller.CarritoSesion;
+import com.sp.forjagym.service.compra.CarritoService;
 import com.sp.forjagym.service.planes.PlanService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -18,9 +17,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class PlanClienteController {
 
     private final PlanService planService;
+    private final CarritoService carritoService;
 
-    public PlanClienteController(PlanService planService) {
+    public PlanClienteController(PlanService planService,
+                                 CarritoService carritoService) {
         this.planService = planService;
+        this.carritoService = carritoService;
     }
 
     @GetMapping
@@ -33,21 +35,25 @@ public class PlanClienteController {
     public String seleccionar(@RequestParam Long idPlan,
                               HttpSession session,
                               RedirectAttributes redirectAttributes) {
-        Plan plan;
+        Long idCliente = (Long) session.getAttribute("idCliente");
 
         try {
-            plan = planService.buscarPorId(idPlan);
-        } catch (IllegalArgumentException e) {
+            CarritoSesion.guardar(session,
+                    carritoService.agregar(CarritoSesion.obtener(session), idPlan, idCliente));
+        } catch (IllegalArgumentException | IllegalStateException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
             return "redirect:/cliente/planes";
         }
 
-        if (plan.getEstadoPlan() != EstadoPlan.activo) {
-            redirectAttributes.addFlashAttribute("error", "El plan seleccionado no está disponible.");
-            return "redirect:/cliente/planes";
-        }
+        redirectAttributes.addFlashAttribute("exito", "El plan se agregó a tu carrito.");
 
-        session.setAttribute(SesionClave.PLAN_SELECCIONADO, plan.getId());
+        return "redirect:/cliente/compra/resumen";
+    }
+
+    @PostMapping("/quitar")
+    public String quitar(@RequestParam Long idPlan, HttpSession session) {
+        CarritoSesion.guardar(session,
+                carritoService.quitar(CarritoSesion.obtener(session), idPlan));
 
         return "redirect:/cliente/compra/resumen";
     }

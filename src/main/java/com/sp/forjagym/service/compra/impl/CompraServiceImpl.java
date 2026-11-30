@@ -12,6 +12,7 @@ import com.sp.forjagym.mapper.compra.CompraMapper;
 import com.sp.forjagym.model.cliente.EstadoTarjeta;
 import com.sp.forjagym.model.compra.Compra;
 import com.sp.forjagym.model.compra.EstadoCompra;
+import com.sp.forjagym.model.planes.EstadoPlan;
 import com.sp.forjagym.service.compra.CompraService;
 import com.sp.forjagym.service.compra.SuscripcionClienteService;
 import org.springframework.stereotype.Service;
@@ -20,7 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class CompraServiceImpl implements CompraService {
@@ -59,13 +62,38 @@ public class CompraServiceImpl implements CompraService {
     @Override
     @Transactional
     public Compra comprarSuscripcion(Long idCliente, Long idTarjeta, Long idSuscripcion) {
-        if (suscripcionClienteService.tieneActiva(idCliente)) {
-            throw new IllegalStateException(
-                    "El cliente ya tiene una suscripción activa. Debe cancelarla antes de contratar otra");
+        return comprarSuscripciones(idCliente, idTarjeta, List.of(idSuscripcion));
+    }
+
+    @Override
+    @Transactional
+    public Compra comprarSuscripciones(Long idCliente, Long idTarjeta, List<Long> idPlanes) {
+        if (idPlanes == null || idPlanes.isEmpty()) {
+            throw new IllegalArgumentException("El carrito está vacío");
         }
-        PlanEntity plan = planRepository.findById(idSuscripcion)
-                .orElseThrow(() -> new IllegalArgumentException("El plan no existe"));
-        return registrarCompra(idCliente, idTarjeta, plan.getPrecio());
+
+        Set<Long> categorias = new HashSet<>();
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (Long idPlan : idPlanes) {
+            suscripcionClienteService.validarCategoriaDisponible(idCliente, idPlan);
+
+            PlanEntity plan = planRepository.findById(idPlan)
+                    .orElseThrow(() -> new IllegalArgumentException("El plan no existe"));
+
+            if (plan.getEstadoPlan() != EstadoPlan.activo) {
+                throw new IllegalStateException("El plan " + plan.getNombre() + " ya no está disponible");
+            }
+
+            if (!categorias.add(plan.getCategoriaEntity().getId())) {
+                throw new IllegalStateException("No puedes comprar más de un plan de la categoría "
+                        + plan.getCategoriaEntity().getNombre());
+            }
+
+            total = total.add(plan.getPrecio());
+        }
+
+        return registrarCompra(idCliente, idTarjeta, total);
     }
 
     @Override
