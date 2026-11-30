@@ -65,9 +65,10 @@
 
             <div class="col-12 col-md-6">
               <label for="idCategoria" class="form-label">Categoría del plan</label>
-              <select id="idCategoria" name="idCategoria" class="form-select">
-                <option value="">Sin categoría</option>
-                <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}">Fuerza</option>
+              <select id="idCategoria" name="idCategoria" class="form-select" required>
+                <option value="">Selecciona una categoría</option>
+                <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}"
+                        th:selected="${idCategoria != null and c.id == idCategoria}">Fuerza</option>
               </select>
               <div class="form-text">Un plan solo puede tener una categoría.</div>
             </div>

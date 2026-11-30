@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/cliente/historial")
@@ -36,7 +37,8 @@ public class HistorialClienteController {
     public String comprobante(
             @PathVariable Long id,
             HttpSession session,
-            Model model) {
+            Model model,
+            RedirectAttributes redirectAttributes) {
 
         Long idCliente = (Long) session.getAttribute("idCliente");
 
@@ -44,8 +46,14 @@ public class HistorialClienteController {
             return "redirect:/cliente/login";
         }
 
-        model.addAttribute("compra", compraService.buscarDeCliente(idCliente, id));
-        model.addAttribute("nueva", false);
+        try {
+            model.addAttribute("compra", compraService.buscarDeCliente(idCliente, id));
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/cliente/historial";
+        }
+
+        model.addAttribute("nueva", model.containsAttribute("mensaje"));
 
         return "cliente/comprobante";
     }
@@ -53,7 +61,8 @@ public class HistorialClienteController {
     @PostMapping("/{id}/eliminar")
     public String eliminar(
             @PathVariable Long id,
-            HttpSession session) {
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
 
         Long idCliente = (Long) session.getAttribute("idCliente");
 
@@ -61,7 +70,12 @@ public class HistorialClienteController {
             return "redirect:/cliente/login";
         }
 
-        compraService.ocultar(idCliente, id);
+        try {
+            compraService.ocultar(idCliente, id);
+            redirectAttributes.addFlashAttribute("exito", "La compra se eliminó del historial.");
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
 
         return "redirect:/cliente/historial";
     }

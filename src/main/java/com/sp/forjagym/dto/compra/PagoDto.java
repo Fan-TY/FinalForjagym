@@ -67,6 +67,6 @@ public class PagoDto {
     public String getTitular() { return titular; }
     public void setTitular(String titular) { this.titular = titular; }
 
-    public boolean esAceptaTerminos() { return aceptaTerminos; }
+    public boolean isAceptaTerminos() { return aceptaTerminos; }
     public void setAceptaTerminos(boolean aceptaTerminos) { this.aceptaTerminos = aceptaTerminos; }
 }

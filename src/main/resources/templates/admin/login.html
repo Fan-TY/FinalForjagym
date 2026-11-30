@@ -25,12 +25,14 @@
       <p class="display-6 text-secondary fw-bold mb-0">Iniciar sesión</p>
       <p class="fs-5 text-secondary">Área administrativa</p>
 
-      <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+      <div class="alert alert-danger" th:if="${param.error}">Correo o contraseña incorrectos</div>
+      <div class="alert alert-success" th:if="${param.logout}">Has cerrado sesión correctamente</div>
+      <div class="alert alert-warning" th:if="${param.turno}">Tu turno terminó o aún no empieza. Ingresa dentro de tu horario.</div>
 
       <form th:action="@{/admin/login}" method="post" class="text-secondary">
         <label for="correo" class="form-label">Correo electrónico</label>
         <input type="email" id="correo" name="correo" class="form-control"
-               placeholder="admin@forjagym.com" th:value="${correo}" autocomplete="username" required>
+               placeholder="admin@forjagym.com" autocomplete="username" required>
 
         <label for="password" class="form-label mt-3">Contraseña</label>
         <input type="password" id="password" name="password" class="form-control"

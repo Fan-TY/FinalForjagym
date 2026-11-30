@@ -54,7 +54,7 @@ public class ProcesarCompraClienteController {
             return "redirect:/cliente/planes";
         }
 
-        if (!pago.esAceptaTerminos()) {
+        if (!pago.isAceptaTerminos()) {
             model.addAttribute("error",
                     "Debes aceptar los términos y condiciones.");
             return cargarPago(idCliente, idPlan, pago, model);

@@ -13,7 +13,7 @@ public class BeneficioEntity {
     @JoinColumn(name = "plan_id", nullable = false)
     private PlanEntity planEntity;
 
-    @Column(nullable = false, length = 200, unique = true)
+    @Column(nullable = false, length = 200)
     private String descripcion;
 
     public BeneficioEntity() {
